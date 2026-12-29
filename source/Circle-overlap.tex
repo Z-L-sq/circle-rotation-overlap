@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper]{article}
+\def\useChinese{1}
+\input{style.tex}
+\def\rubric{分析笔记\quad / \quad 圆周上的重合}
+\def\footlabel{测度、平移与平均\quad · \quad 2026 年 12 月 24 日}
+\def\totalp{5}
+\newcommand{\rotprob}{\href{https://theoremdb.org/statements/P2544/}{TheoremDB P2544}}
+\hypersetup{pdftitle={把半圈涂黑，怎样让大幅旋转后的重合尽量小？}}
+\begin{document}
+\eyebrow{圆周 \quad / \quad 上界构造}
+\titleline{怎样涂，才能尽量少地与自己重合？}
+\panel{圆周的周长是 1。涂黑总长恰好一半的部分，再把它复印到一张透明片上。对手可以把透明片旋转 $1/4$ 到 $1/2$ 圈，想让黑色重叠得越多越好。\\[4pt]\textbf{你可以保证重叠总长不超过多少？}}
+将圆周写成 $\mathbb T=\R/\mathbb Z$，用 $\mu$ 表示归一化长度。对于黑色可测集 $A$，记
+\[
+ R(t)=\mu(A\cap(A+t)),\quad M=\sup_{1/4\le t\le1/2}R(t),
+ \qquad C=\inf_{\mu(A)=1/2} M .
+\]
+\rotprob{} 的记录给出 $1/6\le C\le3/16$。这里先讲构造，再给出更强的下界。这道题仍有未解决的部分。
+
+\sectionline{把圆周等分成十六格}
+以 0 开始编号，涂黑第 $0,1,2,3,4,5,7,10$ 格。第 $j$ 格代表 $[j/16,(j+1)/16)$。
+\begin{center}
+\begin{tikzpicture}[scale=.96,font=\small]
+\foreach \dx/\turn/\label in {0/0/原图,5.1/4/旋转四格,10.2/8/旋转八格}{
+\begin{scope}[xshift=\dx cm]
+\foreach \i in {0,1,2,3,4,5,7,10}{
+\fill[ink] (90-22.5*\i:1.45) arc(90-22.5*\i:90-22.5*\i-22.5:1.45) --(90-22.5*\i-22.5:.98) arc (90-22.5*\i-22.5:90-22.5*\i:.98)--cycle;
+\ifnum\turn>0
+\fill[sea] (90-22.5*\i-22.5*\turn:1.86) arc(90-22.5*\i-22.5*\turn:90-22.5*\i-22.5*\turn-22.5:1.86)--(90-22.5*\i-22.5*\turn-22.5:1.49) arc(90-22.5*\i-22.5*\turn-22.5:90-22.5*\i-22.5*\turn:1.49)--cycle;
+\fi}
+\draw[line] (0,0) circle(1.45) (0,0) circle(.98);
+\ifnum\turn>0\draw[line] (0,0) circle(1.86);\fi
+\foreach \i in {0,...,15}{
+\draw[line,thin] (90-22.5*\i:.98)--(90-22.5*\i:1.45);
+\ifnum\turn>0\draw[line,thin] (90-22.5*\i:1.49)--(90-22.5*\i:1.86);
+\else\node[mute,font=\scriptsize] at (78.75-22.5*\i:1.71){\i};\fi}
+\node[font=\sffamily\small\bfseries] at (0,0){\label};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+把黑色格子编号记为 $B$。旋转 $k$ 格后的重合格数就是 $|B\cap(B+k)|$，加法模 16。
+\begin{center}
+\begin{tabular*}{.84\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+旋转格数 $k$& 4&5&6&7&8\\
+重合格数&3&3&3&3&2\\
+\bottomrule
+\end{tabular*}
+\end{center}
+对任意 $t=(k+s)/16$，$0\le s\le1$，每个旋转过的格子会以比例 $1-s$ 与 $s$ 落入两个相邻格子。因此
+\[
+ R(t)=(1-s)R(k/16)+sR((k+1)/16).
+\]
+两格之间不会出现更大的重合。此构造确实给出 $M=3/16$。
+
+\sectionline{为何总有至少六分之一重合}
+均匀抽一个起点，沿圆周每隔 $1/3$ 圈取一个点。三点里至少两点同色。相距 $t$ 的两点同为白色与同为黑色的概率相等，都是 $R(t)$，因为黑白各占一半。三对点的同色对数期望至少为 1，故 $6R(1/3)\ge1$。
+\links{题目、十六格构造和 $1/6$ 的界来自 \rotprob{} 的记录 R473 至 R475。以下下界是本次推导，未主张文献优先权。}
+
+\pstart
+\eyebrow{圆周 \quad / \quad 四等分的计数}
+\titleline{把圆周四等分，再看黑白是否交替}
+均匀抽取 $x\in\mathbb T$，观察四个等距点 $p_i=x+i/4$，下标一律模 4。称黑白交替的四点组为“交替组”，出现概率记作 $e$。
+\begin{center}
+\begin{tikzpicture}[scale=.86,font=\small]
+\foreach \dx/\a/\b/\c/\d/\name in {0/ink/white/ink/white/交替,4.4/ink/ink/white/white/相邻两黑,8.8/ink/ink/ink/white/三黑一白,13.2/ink/ink/ink/ink/全黑}{
+\begin{scope}[xshift=\dx cm]
+\draw[line,line width=.9pt] (0,0)circle(1.1);
+\foreach \ang/\col in {90/\a,0/\b,-90/\c,180/\d}\draw[draw=ink,line width=1pt,fill=\col] (\ang:1.1)circle(.14);
+\node at (0,-1.72){\name};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+非交替组至少有两对邻点同色，交替组中每对对径点同色。对单个随机的相邻对和对径对分别取平均，得到
+\[
+ 2R(1/4)\ge (1-e)/2,\qquad 2R(1/2)\ge e,\quad
+ \text{即}\quad \textcolor{sea}{1-4M\le e\le 2M}.
+\]
+再独立均匀抽出 $s\in[0,1/4)$，令 $q_i=p_i+s$。两组是否交替只取决于起点模 $1/4$ 的值，而 $x\bmod(1/4)$ 和 $(x+s)\bmod(1/4)$ 独立均匀。因此恰有一组交替的概率是 $2e(1-e)$。
+
+\sectionline{找出被迫出现的同色三点}
+列出以下八个三点组，每个三点组沿圆周的三段弧长恰为 $1/4,\,1/4+s,\,1/2-s$，顺序可变。
+\[
+ (p_i,p_{i+1},q_{i+2}),\qquad(q_i,q_{i+1},p_{i+3}),\qquad i=0,1,2,3.
+\]
+若一组交替、另一组不交替，则八个三点组里\textbf{至少一个全同色}。看非交替组中的同色邻点对。
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item 如果两黑相邻、两白也相邻，对应的两个第三点在交替组中对径，颜色相同，必定匹配其中一对。
+\item 如果三点同色，取共享中点的两对同色邻点。对应的两个第三点在交替组中相邻，颜色相反，恰好一个匹配。若四点全同色，同理可取连续两对。
+\end{itemize}
+对任意一组三点，同色对数恰等于 $1+2\I_{\{\text{三点全同色}\}}$。固定 $s$，对 $x$ 取平均，则三点全同色的概率为 $R(1/4)+R(1/4+s)+R(1/2-s)-1/2\le3M-1/2$。合计八组，再对 $s$ 平均，就得到
+\[
+ 2e(1-e)\le8(3M-1/2).
+\]
+\panel{若 $M\ge1/4$，结论显然。否则 $1-4M\le e\le2M<1/2$，函数 $z(1-z)$ 在此区间递增。因此 $8M(1-4M)\le 8(3M-1/2)$，解得
+\[
+ \boxed{ C\ \ge\ \frac{\sqrt3-1}{4}=0.1830127\ldots } .
+\]}
+\links{本页只用到平移不变性、乘积测度、期望的线性和二次不等式。程序 \texttt{check\_circle.py} 穷举了两组四点共 $2^8=256$ 种涂法，并核对第 1 页的重合数。}
+\pstart
+\linespread{1.16}\selectfont
+\eyebrow{圆周 \quad / \quad 有限计算证明}
+\titleline{再把下界推到 $5/27$}
+\panel{对任意黑色可测集都能证明 $\boxed{\;5/27\le C\le3/16\;}$，两端相差 $1/432$。本页对黑色集的形状不作离散化假设。计算只用来证明一个有限不等式。}
+
+\sectionline{把任意涂法读成两行十六位数}
+令 $h=1/16$，$P(x)_i=\I_A(x+ih)$，下标模 16。对独立均匀的 $x,y\in[0,h)$，按起点先后取 $P=P(\min(x,y))$、$Q=P(\max(x,y))$。对任意两行 $p,q$ 定义
+\[
+ d_k(p,q)=\#\{i:p_i\ne q_{i+k}\},\quad c(p)=\sum_i p_i-8,\quad
+ a_k(p)=\frac{d_k(p,p)-10}{2}\quad(4\le k\le8),
+\]
+\[
+ b_k(p,q)=\frac{d_k(p,q)+d_{k+1}(q,p)-20}{2}\quad(4\le k\le7).
+\]
+这些数都是整数。记 $\overline R_k=h^{-1}\int_{kh}^{(k+1)h}R(t)\dd t$。则
+\[
+ \E c(P(x))=0,\qquad \E a_k(P(x))=3-16R(kh),\qquad
+ \E b_k(P,Q)=6-32\overline R_k.
+\]
+前两式来自黑色占一半及两点异色概率 $1-2R$。为核对第三式，可在 $[0,h)$ 均匀取 $x$ 及独立增量 $s$，令 $y=(x+s)\bmod h$。于是 $x,y$ 仍独立均匀。从 $x+ih$ 平移 $kh+s$ 后，若 $x<y$ 则落到第 $i+k$ 格，否则落到第 $i+k+1$ 格。两种次序等可能，故 $\E[(d_k(P,Q)+d_{k+1}(Q,P))/2]=16(1-2\overline R_k)$。
+
+\sectionline{可复算的整数不等式}
+文件 \texttt{circle\_weights.txt} 首行列出 $\beta=(14060,10279,10000,2673)$，其后各行用 $(a_4,\ldots,a_8,|c|)$ 作索引，后六列给出 $w_4,\ldots,w_8,\gamma$。其中 $w_k\ge0$。设 $g(p)=\operatorname{sgn}(c(p))\gamma(p)$，规定 $\operatorname{sgn}(0)=0$。对所有十六位数 $p,q$，以下左边最大值为 $-6794$。
+\[
+\begin{split}
+ &\sum_{k=4}^7\beta_k(27b_k(p,q)-2)+27\big(g(p)c(q)+g(q)c(p)\big)\\
+ &\quad+\sum_{k=4}^8\big[w_k(p)(27a_k(q)-1)+w_k(q)(27a_k(p)-1)\big]\le0 .
+\end{split}\tag{*}
+\]
+这是唯一需要计算机的步骤。两行同时循环移位或同时互换黑白，左边不变。因此只要保留第一行在这些变换下的最小整数代表，第二行全取。程序 \texttt{check\_circle\_pairs.cpp} 验证了 $2068\times65536=135\,528\,448$ 对，全部使用整数计算。权重由数值搜索找到，验证与求解器无关。
+
+\sectionline{用独立性收尾}
+若 $M<5/27$，则每个 $\E a_k(P(x))>1/27$ 且每个 $\E b_k(P,Q)>2/27$。在 $(*)$ 中代入有序的 $(P,Q)$ 并取期望。第一项严格为正。其余两组乘积对调两行后不变，故可恢复原来的独立次序 $P(x),P(y)$。含 $c$ 项的期望为零，最后一项的期望非负，矛盾。故 $C\ge5/27$。
+\links{检验时将每行第 $i$ 格作为二进制的第 $i$ 位，$i=0$ 为最低位。程序给出的一个最大值见证是 $p=3,q=25677$。下两页刻画满足额外平衡条件的全部最优解。}
+\pstart
+\eyebrow{圆周 \quad / \quad 一个有精确答案的特例}
+\titleline{每个正方形上恰有两个黑点}
+\panel{在圆周上任取一点，依次转四分之一圈，得到四个点。若对几乎处处的起点都有恰好两黑两白，称涂法满足\textbf{平衡条件}。在此条件下，最小的 $M$ 恰为 $\boxed{3/16}$。最优解可以有无穷多段，下一页将描述全部最优解。}
+第 1 页的涂法满足这一条件。逐列看编号 $i,i+4,i+8,i+12$，每列恰有两个黑格。反过来，平衡条件仅限制四个点间的关系，不要求任何一格内部同色。
+
+\sectionline{一张只有十九行的权重表}
+沿用第 3 页的 $h,P,Q,a_k,b_k$。每个词 $p=P(x)$ 的四列各有 $\binom42=6$ 种选择，故只需考虑 $6^4=1296$ 个词。记 $a(p)=(a_4,a_5,a_6,a_7)$，由 $(a_4,a_7)$ 查出权重 $w(p)=(w_4,w_5,w_6,w_7)$。为节省空间，四位数字依次写出四个非负整数，比如 $2010$ 即 $(2,0,1,0)$。
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}cr@{\hspace{9mm}}cr@{\hspace{9mm}}cr@{\hspace{9mm}}cr@{}}
+\toprule
+$(a_4,a_7)$&$w$&$(a_4,a_7)$&$w$&$(a_4,a_7)$&$w$&$(a_4,a_7)$&$w$\\\midrule
+$(-1,-4)$&0001&$(0,-2)$&0111&$(1,-2)$&1111&$(2,-1)$&0002\\
+$(-1,-2)$&0101&$(0,-1)$&0200&$(1,-1)$&2121&$(2,1)$&0000\\
+$(-1,0)$&2300&$(0,0)$&2020&$(1,0)$&0100&$(3,-3)$&0002\\
+$(-1,2)$&2000&$(0,1)$&1100&$(1,1)$&0000&$(3,1)$&0000\\
+$(0,-3)$&0001&$(1,-3)$&0101&$(2,-3)$&1112&&\\\bottomrule
+\end{tabular*}
+\end{center}
+用附带的 \texttt{check\_balanced.py} 检验全部 $50\times1296$ 对代表，得到
+\[
+ S(p,q)=4b_4(p,q)+2b_5(p,q)+2b_6(p,q)+w(p)\cdot a(q)+w(q)\cdot a(p)\le0.
+\]
+假设 $M\le3/16$。则第 3 页的平均公式给出 $\E a_k(P(x))\ge0$、$\E b_k(P,Q)\ge0$。对乘积项恢复独立次序并取期望，得到
+\[
+ 0\ge\E S(P,Q)=4\E b_4+2\E b_5+2\E b_6+
+ 2\sum_{k=4}^7\E w_k(P(x))\,\E a_k(P(x))\ge0 .
+\]
+各项都必须为零。若 $M<3/16$，前三项都会严格为正，故最优值为 $3/16$。
+\sectionline{等号把 1296 种选择缩到 64 种}
+若 $p$ 在正测度的起点上出现，两次都读到它的概率严格为正，所以 $S(p,p)=0$。按循环移位与整体互换黑白取最小二进制代表，检验后只剩
+\[
+ 255,\quad735,\quad1005,\quad1695,\quad1755.
+\]
+它们的 $a_5$ 依次为 $0,0,0,1,1$，后两者的 $w_5$ 也为正。由 $\E w_5\,\E a_5=0$ 排除后两者。前三者的 $a_4$ 依次为 $-1,0,0$，由 $\E a_4\ge0$ 排除 255。两类剩余代表各有 32 种变换。
+\links{本页的计算证明确认连续圆周上的结论。有限检查只处理两个起点读出的词，允许涂法在单格内按任意可测方式变化。}
+
+\pstart
+\eyebrow{圆周 \quad / \quad 取等的全部可能}
+\titleline{把两个图案拼在一起}
+令 $u=735$、$v=33375$，按最低位在左的次序画成两行。它们只在第 7 和第 15 格不同。
+\begin{center}
+\begin{tikzpicture}[x=.73cm,y=.55cm,font=\small]
+\foreach \j/\p/\lab in {0/7/u,1/15/v}{
+\node[anchor=east] at (-.2,-\j){$\lab$};
+\foreach \i in {0,1,2,3,4,6,9,\p}\fill[ink](\i,-\j-.36)rectangle(\i+1,-\j+.36);
+\foreach \i in {0,...,15}{
+\draw[line](\i,-\j-.36)rectangle(\i+1,-\j+.36);
+\ifnum\j=0\node[mute,font=\scriptsize] at (\i+.5,.88){\i};\fi}}
+\foreach \i in {7,15}\draw[copper,line width=1pt](\i,-1.46)rectangle(\i+1,.46);
+\end{tikzpicture}
+\end{center}
+\panel{取任意可测的 $f:[0,h)\to\{0,1\}$，满足 $f(x)=f(h-x)$ 几乎处处。对每个 $x$，在 $x,x+h,\ldots,x+15h$ 这 16 个位置，若 $f(x)=0$ 就按 $u$ 涂，若 $f(x)=1$ 就按 $v$ 涂。\\[3pt]
+\textbf{这给出全部平衡最优解}，允许整体旋转、互换黑白和修改零测集。比如取 $f$ 为中间三分之一段的示性函数，就得到一个格内有变色的最优解。}
+
+\sectionline{为什么只用这两行就够了？}
+记 $Tp$ 的第 $i$ 位为 $p_{i+1}$。对 $\{u,v\}$ 同时施行 $T^j$ 及可选的黑白互换，得到 32 个互不相交的二元组，覆盖上一页留下的 64 个词。程序逐对核对了以下事实。
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item 若 $S(p,q)=0$，则 $b_4(p,q)\ge0$。由 $\E b_4=0$ 可知，几乎所有有序起点对还满足 $b_4=0$。
+\item 固定 $p$ 所在的二元组 $B$，同时满足 $S(p,q)=b_4(p,q)=0$ 的 $q$ 恰为 $B\cup TB$ 中的四个词。
+\end{itemize}
+因此随起点从 0 移到 $h$，二元组至多变化一次，且只能由 $B$ 变到 $TB$。确实，任意两个有正测度的组必须相邻，而 $T$ 的每条循环长 16，不存在三组两两相邻。若有两组，反向次序的起点对测度为零，故以第一组起点的本性上确界分界即可。将起点移到分界处，越过 $h$ 时有 $P(x+h)=TP(x)$，于是只留一个组。再旋转整数格并酌情互换黑白，可固定为 $\{u,v\}$。
+
+\sectionline{最后只剩一个对称条件}
+直接计算 $d_k(p,q)-10$ 在 $k=4,\ldots,8$ 的五个值。同一行与自身比较得到 $(0,0,0,0,2)$。从 $u$ 到 $v$ 得 $(2,2,0,2,0)$，反向则为其相反数。令
+\[
+ J(s)=\frac{2}{h}\int_0^{h-s}\big(f(x+s)-f(x)\big)\dd x,\qquad D_k(s)=6-32R(kh+s),\qquad 0\le s\le h .
+\]
+把 $x+s<h$ 和其余起点分开，后者多前进一格。上述五个数给出
+\[
+ D_4=0,\qquad D_5=J,\qquad D_6=-J,\qquad
+ D_7=J+\frac{2}{h}\int_{h-s}^h\I_{\{f(x)=f(x+s-h)\}}\dd x .
+\]
+四个值全非负当且仅当 $J$ 恒为零。消去公共积分后，等价于每个 $s$ 都有 $\int_0^s f=\int_{h-s}^h f$。对 $s$ 几乎处处求导便得到所述对称性，反向也成立。
+\links{一般问题尚缺一步。若要使 $M<3/16$，必有正比例的内接正方形不满足两黑两白。这里没有证明这种不平衡一定会造成更大重合。}
+\end{document}
